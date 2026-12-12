@@ -164,7 +164,7 @@ class MiniGit:
         contents = []
         for path in args:
             try:
-                with open(path, encoding="utf-8") as f:
+                with open(path, encoding="utf-8-sig") as f:  # -sig: 메모장/PowerShell이 붙이는 BOM 제거
                     contents.append(f.read().splitlines())
             except (OSError, UnicodeDecodeError):
                 return f"Cannot read file: {path}"
