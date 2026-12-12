@@ -1,0 +1,531 @@
+<title>Mini Git 학습 로드맵</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 왼쪽 고정 단계 목차(진도 체크) + 오른쪽 본문. 좁은 화면에서는 목차가 위로 쌓인다. */
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --fg: #1c2530;
+  --muted: #5b6878;
+  --line: #d9e0e8;
+  --accent: #0f766e;
+  --accent-soft: #e2f3f1;
+  --merge: #b45309;
+  --merge-soft: #fdf1e3;
+  --code-bg: #eef2f6;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151b; --surface: #161e26; --fg: #e3e9ef; --muted: #98a6b5; --line: #2a3541;
+    --accent: #3fc1b3; --accent-soft: #15302d; --merge: #f0a35a; --merge-soft: #33240f; --code-bg: #1d2731;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #161e26; --fg: #e3e9ef; --muted: #98a6b5; --line: #2a3541;
+  --accent: #3fc1b3; --accent-soft: #15302d; --merge: #f0a35a; --merge-soft: #33240f; --code-bg: #1d2731;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+
+header.hero { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+.hero h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.25; margin: 0 0 8px; text-wrap: balance; letter-spacing: -0.01em; }
+.hero p { margin: 0; color: var(--muted); max-width: 60ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.dag { flex: 0 0 auto; max-width: 100%; }
+.dag text { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; }
+@media (max-width: 860px) { nav.toc { position: static; } }
+.toc h2 { font-size: 0.8rem; font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.toc li { display: flex; align-items: center; gap: 8px; }
+.toc input { accent-color: var(--accent); width: 16px; height: 16px; flex: 0 0 auto; }
+.toc a { color: var(--fg); text-decoration: none; font-size: 0.92rem; padding: 4px 6px; border-radius: 4px; flex: 1; }
+.toc a:hover, .toc a:focus-visible { background: var(--accent-soft); outline: none; }
+.toc li.done a { color: var(--muted); text-decoration: line-through; }
+.progress { margin-top: 14px; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.bar span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+
+main { min-width: 0; display: grid; gap: 56px; }
+.flow { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; }
+.flow h2 { margin: 0 0 12px; font-size: 1.15rem; }
+.flow ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.flow .group { font-family: var(--font-mono); font-size: 0.75rem; color: var(--merge); margin-left: 6px; }
+
+section.step { scroll-margin-top: 24px; }
+.step-head { display: flex; gap: 14px; align-items: baseline; border-bottom: 2px solid var(--fg); padding-bottom: 8px; margin-bottom: 20px; }
+.step-no { font-family: var(--font-mono); font-weight: 600; color: var(--accent); font-size: 0.95rem; flex: 0 0 auto; }
+.step-head h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.6rem); line-height: 1.3; text-wrap: balance; }
+.step-head .goal { margin-left: auto; font-size: 0.85rem; color: var(--muted); text-align: right; }
+@media (max-width: 560px) { .step-head { flex-wrap: wrap; } .step-head .goal { margin-left: 0; text-align: left; width: 100%; } }
+
+h3 { font-size: 1rem; margin: 28px 0 10px; display: flex; gap: 8px; align-items: center; }
+h3 .tag { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; padding: 2px 8px; border-radius: 3px; background: var(--code-bg); color: var(--muted); }
+h3.deep .tag { background: var(--merge-soft); color: var(--merge); }
+h3.q .tag { background: var(--accent-soft); color: var(--accent); }
+p, li { max-width: 72ch; }
+ul { padding-left: 1.2em; margin: 8px 0; }
+li + li { margin-top: 4px; }
+strong { font-weight: 700; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+pre { font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.6; background: var(--code-bg); padding: 14px 16px; border-radius: 6px; overflow-x: auto; margin: 12px 0; }
+pre code { background: none; padding: 0; }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; min-width: 480px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 700; background: var(--code-bg); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; }
+.callout.merge { border-color: var(--merge); background: var(--merge-soft); }
+.callout p { margin: 0; }
+.qs li { list-style: none; position: relative; padding-left: 1.6em; }
+.qs li::before { content: "Q"; position: absolute; left: 0; font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.practice { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); }
+footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 0.9rem; }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">코디세이 5-2 · Mini Git</div>
+      <h1>Mini Git 학습 로드맵</h1>
+      <p>커밋 그래프를 직접 만들면서 해시맵, 그래프 탐색, 위상 정렬, 정렬, 역색인, 동적 계획법을 차례로 익히는 9단계 공부 순서예요. 각 단계는 개념, 과제 코드, 확인 질문, 심화 학습 순서로 되어 있어요.</p>
+    </div>
+    <svg class="dag" width="260" height="120" viewBox="0 0 260 120" role="img" aria-label="커밋 그래프 예시: 첫 커밋에서 두 갈래로 나뉜 뒤 merge 커밋에서 다시 합쳐짐">
+      <path d="M40 60 L110 28 M40 60 L110 92 M110 28 L190 60 M110 92 L190 60" stroke="var(--line)" stroke-width="3" fill="none"/>
+      <circle cx="40" cy="60" r="11" fill="var(--accent)"/>
+      <circle cx="110" cy="28" r="11" fill="var(--accent)"/>
+      <circle cx="110" cy="92" r="11" fill="var(--accent)"/>
+      <circle cx="190" cy="60" r="13" fill="var(--merge)"/>
+      <text x="22" y="88">87b09d2</text>
+      <text x="124" y="22">e2c93ca</text>
+      <text x="124" y="114">101fa47</text>
+      <text x="206" y="64">merge</text>
+    </svg>
+  </header>
+
+  <nav class="toc" aria-label="단계 목차">
+    <h2>공부 진도</h2>
+    <ol id="toc">
+      <li><input type="checkbox" id="c1" data-step="1"><a href="#s1">1. 시간복잡도 · 해시맵</a></li>
+      <li><input type="checkbox" id="c2" data-step="2"><a href="#s2">2. Git의 세계관</a></li>
+      <li><input type="checkbox" id="c3" data-step="3"><a href="#s3">3. 그래프 · DAG</a></li>
+      <li><input type="checkbox" id="c4" data-step="4"><a href="#s4">4. BFS · 최단 경로</a></li>
+      <li><input type="checkbox" id="c5" data-step="5"><a href="#s5">5. 위상 정렬</a></li>
+      <li><input type="checkbox" id="c6" data-step="6"><a href="#s6">6. 정렬 알고리즘</a></li>
+      <li><input type="checkbox" id="c7" data-step="7"><a href="#s7">7. 역색인</a></li>
+      <li><input type="checkbox" id="c8" data-step="8"><a href="#s8">8. 동적 계획법 · diff</a></li>
+      <li><input type="checkbox" id="c9" data-step="9"><a href="#s9">9. CLI · REPL</a></li>
+    </ol>
+    <div class="progress"><span id="pct">0 / 9 단계 완료</span><div class="bar"><span id="barfill"></span></div></div>
+  </nav>
+
+  <main>
+    <div class="flow">
+      <h2>공부 흐름</h2>
+      <ol>
+        <li>시간복잡도, 해시맵 <span class="group">모든 단계의 바탕</span></li>
+        <li>Git의 세계관 <span class="group">커밋 그래프 묶음</span></li>
+        <li>그래프, DAG <span class="group">커밋 그래프 묶음</span></li>
+        <li>BFS, 최단 경로, 조상 탐색 <span class="group">커밋 그래프 묶음</span></li>
+        <li>위상 정렬 <span class="group">커밋 그래프 묶음</span></li>
+        <li>정렬 알고리즘 <span class="group">독립 · 순서 자유</span></li>
+        <li>역색인 <span class="group">독립 · 순서 자유</span></li>
+        <li>동적 계획법, diff <span class="group">독립 · 순서 자유</span></li>
+        <li>CLI, REPL <span class="group">프로그램 뼈대</span></li>
+      </ol>
+      <p class="practice" style="margin-top:12px">공부법: 개념 읽기 → main.py에서 해당 함수 찾기 → 종이에 작은 예시 따라가기 → 확인 질문에 답하기 → 심화는 관심 가는 것만</p>
+    </div>
+
+    <!-- 1 -->
+    <section class="step" id="s1">
+      <div class="step-head"><span class="step-no">STEP 1</span><h2>시간복잡도와 해시맵</h2><span class="goal">모든 단계의 바탕</span></div>
+      <h3><span class="tag">개념</span>알고리즘과 시간복잡도</h3>
+      <p><strong>알고리즘</strong>은 문제를 푸는 순서가 정해진 방법이에요. 요리 레시피와 같아요.</p>
+      <p><strong>시간복잡도(Big-O)</strong>는 "데이터가 n개로 늘어나면 일이 얼마나 늘어나나?"를 나타내요. 실제 몇 초인지가 아니라 늘어나는 <strong>모양</strong>을 봐요.</p>
+      <div class="tbl"><table>
+        <tr><th>표기</th><th>의미</th><th>비유</th><th>n이 2배가 되면</th></tr>
+        <tr><td class="num">O(1)</td><td>데이터 양과 무관</td><td>사물함 번호로 바로 열기</td><td>그대로</td></tr>
+        <tr><td class="num">O(log n)</td><td>매번 절반씩 줄임</td><td>사전에서 단어 찾기</td><td>한 단계만 더</td></tr>
+        <tr><td class="num">O(n)</td><td>하나씩 다 봄</td><td>출석부 처음부터 끝까지 읽기</td><td>2배</td></tr>
+        <tr><td class="num">O(n log n)</td><td>좋은 정렬의 속도</td><td>카드 더미를 반씩 나눠 합치기</td><td>2배 조금 넘게</td></tr>
+        <tr><td class="num">O(n²)</td><td>모든 쌍을 비교</td><td>반 친구 모두와 한 번씩 악수</td><td>4배</td></tr>
+      </table></div>
+      <ul>
+        <li><strong>평균 vs 최악:</strong> 보통 입력일 때와 운이 가장 나쁠 때의 속도예요.</li>
+        <li><strong>공간복잡도:</strong> 메모리를 얼마나 더 쓰는지를 같은 방식으로 나타내요.</li>
+      </ul>
+      <h3><span class="tag">개념</span>해시 함수와 해시맵</h3>
+      <ul>
+        <li><strong>해시 함수:</strong> 어떤 데이터든 넣으면 정해진 길이의 "지문"을 돌려줘요. 같은 입력이면 항상 같은 결과예요.</li>
+        <li><strong>해시맵(dict):</strong> 키를 해시 함수에 넣어 저장 위치를 바로 계산해요. 찾기, 넣기, 지우기가 평균 <strong>O(1)</strong>이에요.</li>
+        <li><strong>해시 충돌:</strong> 다른 입력이 같은 해시값을 갖는 경우예요. 이 과제는 해시를 7글자로 잘라 쓰니 충돌 가능성이 있어서 확인 후 다시 만들어요.</li>
+      </ul>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>Repository.commits = {hash: Commit}</code> → "커밋을 hash로 빠르게 찾아라"라는 요구사항이에요.</li>
+        <li><code>_new_hash</code> → sha1로 해시를 만들고, 겹치면 salt를 바꿔 다시 만들어요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li>커밋 10만 개를 리스트에 넣고 hash로 찾으면 시간복잡도는? dict라면?</li>
+        <li>O(n²) 알고리즘에 데이터를 10배 넣으면 시간은 몇 배가 될까?</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>해시 테이블 내부 구조:</strong> 체이닝, 오픈 어드레싱, 리해싱. dict가 왜 "평균" O(1)이고 최악은 O(n)인지 알 수 있어요.</li>
+        <li><strong>암호학적 해시(SHA-1, SHA-256):</strong> 입력을 거꾸로 알아내기와 충돌을 일부러 만들기가 사실상 불가능해요. 2017년 SHA-1 충돌이 실제로 시연된 뒤 Git은 SHA-256 전환을 진행 중이에요.</li>
+        <li><strong>분할 상환 분석:</strong> 리스트 <code>append</code>가 가끔 느린데도 평균 O(1)인 이유예요.</li>
+      </ul>
+    </section>
+
+    <!-- 2 -->
+    <section class="step" id="s2">
+      <div class="step-head"><span class="step-no">STEP 2</span><h2>Git의 세계관</h2><span class="goal">커밋 · 해시 · 브랜치 · HEAD</span></div>
+      <h3><span class="tag">개념</span>Git 기본 용어</h3>
+      <div class="tbl"><table>
+        <tr><th>용어</th><th>뜻</th><th>비유</th></tr>
+        <tr><td>버전 관리 시스템</td><td>파일 변경 이력을 기록하고 되돌릴 수 있게 하는 도구</td><td>문서의 버전 기록</td></tr>
+        <tr><td>커밋</td><td>특정 시점의 스냅샷 + 작성자, 시간, 메시지, 부모</td><td>게임 세이브 포인트</td></tr>
+        <tr><td>부모 커밋</td><td>바로 직전의 커밋</td><td>족보의 부모</td></tr>
+        <tr><td>커밋 해시</td><td>커밋의 고유 ID</td><td>주민등록번호</td></tr>
+        <tr><td>브랜치</td><td>특정 커밋을 가리키는 이름표(포인터)</td><td>책갈피</td></tr>
+        <tr><td>HEAD</td><td>지금 작업 중인 브랜치를 가리키는 포인터</td><td>"현재 위치" 핀</td></tr>
+        <tr><td>merge</td><td>두 갈래를 합침. 부모가 2개인 커밋이 생김</td><td>두 길이 만나는 교차로</td></tr>
+        <tr><td>분산 버전 관리</td><td>모든 사람이 전체 이력을 각자 가짐</td><td>모두가 원본 복사본 보유</td></tr>
+      </table></div>
+      <div class="callout"><p><strong>핵심:</strong> 브랜치를 만들어도 커밋은 복사되지 않아요. 이름표 하나만 생겨요. 그래서 Git의 브랜치는 아주 가벼워요.</p></div>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>branches = {"main": "a1b2c3"}</code> → 브랜치는 이름과 해시 한 쌍일 뿐이에요.</li>
+        <li><code>Repository.commit()</code> → 현재 브랜치가 가리키는 커밋을 부모로 새 커밋을 만들고, 이름표를 새 커밋으로 옮겨요.</li>
+        <li><code>cmd_merge</code> → 부모가 2개인 커밋을 만들어요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li><code>branch feature</code> 직후 main과 feature는 같은 커밋을 가리킬까?</li>
+        <li><code>switch</code>는 커밋을 만들까, HEAD만 바꿀까?</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>진짜 Git의 객체 모델:</strong> blob(파일 내용), tree(폴더), commit, tag 4종류예요. <code>.git/objects</code>에 해시 이름의 파일로 저장돼요.</li>
+        <li><strong>내용 기반 주소 지정:</strong> 진짜 Git은 커밋 내용 전체로 해시를 만들어요. 1글자만 바뀌어도 해시가 달라져요.</li>
+        <li><strong>머클 트리:</strong> 커밋 해시에 부모 해시가 들어가서, 과거를 몰래 고치면 이후 모든 해시가 바뀌어요. 블록체인도 같은 원리예요.</li>
+        <li><strong>rebase와 cherry-pick:</strong> 커밋을 다른 부모 위에 다시 만드는 작업이라 해시가 새로 생겨요.</li>
+        <li><strong>직접 해 보기:</strong> <code>git cat-file -p HEAD</code>로 실제 커밋 안의 <code>parent</code> 줄을 확인해 보세요.</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="step" id="s3">
+      <div class="step-head"><span class="step-no">STEP 3</span><h2>그래프와 DAG</h2><span class="goal">과제 목표 1번</span></div>
+      <h3><span class="tag">개념</span>그래프 용어</h3>
+      <p><strong>그래프</strong>는 정점(노드)과 정점을 잇는 간선으로 이뤄진 구조예요. 지하철 노선도, SNS 친구 관계가 모두 그래프예요.</p>
+      <div class="tbl"><table>
+        <tr><th>용어</th><th>뜻</th></tr>
+        <tr><td>방향 그래프</td><td>간선에 화살표 방향이 있음. 예: 인스타 팔로우</td></tr>
+        <tr><td>무방향 그래프</td><td>간선이 양방향. 예: 친구 관계</td></tr>
+        <tr><td>사이클</td><td>간선을 따라가다 출발점으로 되돌아오는 경로</td></tr>
+        <tr><td>인접</td><td>간선으로 바로 연결된 관계</td></tr>
+        <tr><td>연결 요소</td><td>서로 오갈 수 있는 정점들의 묶음</td></tr>
+      </table></div>
+      <p><strong>트리</strong>는 사이클이 없고 모든 노드가 부모를 딱 하나만 가져요(루트 제외).</p>
+      <p><strong>DAG(Directed Acyclic Graph, 방향성 비순환 그래프)</strong>는 방향이 있고 사이클이 없는 그래프예요. 트리와 달리 부모를 여러 개 가질 수 있어요.</p>
+<pre><code>트리:                DAG:
+    A                   A
+   / \                 / \
+  B   C               B   C
+                       \ /
+                        M   ← 부모가 B, C 두 개 (merge 커밋)</code></pre>
+      <div class="callout merge"><p><strong>왜 Git은 DAG인가?</strong> ① 커밋은 부모만 가리키는 한 방향 관계예요. ② 부모는 이미 존재하는 커밋이어야 하고, 해시에 부모 정보가 들어가 나중에 바꿀 수 없어서 사이클이 생길 수 없어요. ③ merge 커밋은 부모가 2개라 트리가 아니에요.</p></div>
+      <h3><span class="tag">개념</span>그래프를 코드로 저장하는 방법</h3>
+      <div class="tbl"><table>
+        <tr><th>방식</th><th>모양</th><th>장점</th><th>단점</th></tr>
+        <tr><td>인접 리스트</td><td><code>{A: [B, C]}</code></td><td>메모리 절약, 이웃 순회 빠름</td><td>연결 여부 확인이 조금 느림</td></tr>
+        <tr><td>인접 행렬</td><td><code>m[A][B] = 1</code></td><td>연결 여부 O(1)</td><td>정점이 많으면 V² 메모리</td></tr>
+      </table></div>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>Commit.parents</code> → 자식에서 부모 방향의 인접 리스트예요.</li>
+        <li><code>build_undirected()</code> → PATH 명령용 양방향 인접 리스트를 만들어요.</li>
+        <li><code>topological_order()</code>의 <code>children</code> → 부모에서 자식 방향으로 뒤집은 것이에요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li>트리는 DAG일까? DAG는 트리일까?</li>
+        <li>merge가 없으면 커밋 그래프는 어떤 모양일까?</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>DAG가 쓰이는 곳:</strong> 엑셀 수식 계산 순서, Makefile, 선수과목, 작업 스케줄러(Airflow), 딥러닝 계산 그래프</li>
+        <li><strong>사이클 검출:</strong> DFS의 방문 상태를 3가지(미방문, 방문 중, 완료)로 나눠 검사해요.</li>
+        <li><strong>최소 공통 조상(LCA):</strong> <code>git merge-base</code>가 DAG에서 두 커밋의 가장 가까운 공통 조상을 찾아요. merge의 출발점이에요.</li>
+      </ul>
+    </section>
+
+    <!-- 4 -->
+    <section class="step" id="s4">
+      <div class="step-head"><span class="step-no">STEP 4</span><h2>그래프 탐색: BFS와 최단 경로</h2><span class="goal">과제 목표 3번 · PATH · ANCESTORS</span></div>
+      <h3><span class="tag">개념</span>큐와 스택</h3>
+      <div class="tbl"><table>
+        <tr><th>자료구조</th><th>규칙</th><th>비유</th><th>파이썬</th></tr>
+        <tr><td>큐</td><td>먼저 들어온 게 먼저 나감 (FIFO)</td><td>은행 번호표 줄</td><td><code>deque</code> + <code>popleft()</code></td></tr>
+        <tr><td>스택</td><td>나중에 들어온 게 먼저 나감 (LIFO)</td><td>쌓인 접시</td><td><code>list</code> + <code>pop()</code></td></tr>
+      </table></div>
+      <h3><span class="tag">개념</span>BFS와 DFS</h3>
+      <ul>
+        <li><strong>BFS(너비 우선 탐색):</strong> 가까운 곳부터 한 겹씩 퍼져요. 연못의 물결과 같아요. 큐를 써요. 간선 길이가 모두 같으면 <strong>처음 도착한 거리 = 최단 거리</strong>예요.</li>
+        <li><strong>DFS(깊이 우선 탐색):</strong> 한 길로 끝까지 갔다가 막히면 되돌아와요. 스택이나 재귀를 써요.</li>
+        <li><strong>방문 체크:</strong> 이미 간 곳을 기록해서 중복 처리와 무한 루프를 막아요.</li>
+        <li>BFS와 DFS 모두 시간복잡도는 <strong>O(V + E)</strong>예요. 정점과 간선을 한 번씩 봐요.</li>
+        <li><strong>사전순:</strong> 사전에 단어가 실린 순서예요. 앞 글자부터 비교해요.</li>
+      </ul>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><strong>ANCESTORS · <code>find_ancestors</code>:</strong> 부모 방향으로만 BFS를 해요. merge 때문에 같은 조상에 두 길로 올 수 있어서 <code>seen</code>으로 중복을 막아요.</li>
+        <li><strong>PATH · <code>shortest_path</code>:</strong> ① 간선을 무방향으로 봐요. ② 도착점에서 BFS를 돌려 각 노드의 "남은 거리"를 구해요. ③ 출발점부터 남은 거리가 1 줄어드는 이웃 중 hash가 가장 작은 것을 골라요. 해시 길이가 같아서 이렇게 하면 전체 경로 문자열도 사전순 최소가 돼요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li>BFS 대신 DFS로 PATH를 구하면 왜 최단 경로가 보장되지 않을까?</li>
+        <li><code>find_ancestors</code>에서 <code>seen</code>을 지우면 merge가 있을 때 결과가 어떻게 될까?</li>
+        <li>왜 출발점이 아니라 도착점에서 BFS를 돌렸을까?</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>다익스트라:</strong> 간선 길이가 다를 때의 최단 경로. 내비게이션의 기본이고 우선순위 큐를 써요.</li>
+        <li><strong>A* 알고리즘:</strong> 목적지 방향을 추정해 더 빨리 찾아요. 게임 길찾기에 많이 쓰여요.</li>
+        <li><strong>양방향 BFS:</strong> 양 끝에서 동시에 퍼져 중간에서 만나요.</li>
+        <li><strong>실제 Git:</strong> <code>git log A..B</code>, <code>git merge-base</code>는 DAG 탐색이고, <code>git bisect</code>는 버그 커밋을 이진 탐색으로 찾아요.</li>
+      </ul>
+      <p class="practice">백준 연습: 1260 DFS와 BFS → 2178 미로 탐색 → 1697 숨바꼭질 → 11725 트리의 부모 찾기</p>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" id="s5">
+      <div class="step-head"><span class="step-no">STEP 5</span><h2>위상 정렬</h2><span class="goal">과제 목표 2번 · LOG</span></div>
+      <h3><span class="tag">개념</span>위상 정렬과 진입 차수</h3>
+      <p><strong>위상 정렬</strong>은 DAG에서 모든 화살표 방향을 지키는 일렬 순서를 만드는 것이에요. 대학 수강 계획과 같아요.</p>
+<pre><code>프로그래밍 기초 → 자료구조 → 알고리즘
+                 ↘ 데이터베이스</code></pre>
+      <ul>
+        <li>답이 여러 개일 수 있어요. 알고리즘과 데이터베이스는 어느 쪽을 먼저 들어도 돼요.</li>
+        <li>사이클이 있으면 불가능해요. 그래서 DAG에서만 가능해요.</li>
+        <li><strong>진입 차수(in-degree):</strong> 나에게 들어오는 화살표 수, 즉 아직 끝내지 않은 선수과목 수예요.</li>
+      </ul>
+      <h3><span class="tag">개념</span>Kahn 알고리즘</h3>
+      <ol>
+        <li>모든 노드의 진입 차수를 세요.</li>
+        <li>진입 차수가 0인 노드를 후보에 넣어요.</li>
+        <li>후보 하나를 꺼내 출력하고, 거기서 나가는 화살표를 지워요.</li>
+        <li>새로 0이 된 노드를 후보에 넣고 반복해요.</li>
+        <li>끝났는데 남은 노드가 있으면 사이클이 있다는 뜻이에요.</li>
+      </ol>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>topological_order</code>의 <code>remaining</code>이 "아직 출력 안 된 부모 수"(진입 차수)예요.</li>
+        <li>후보가 여럿이면 먼저 만든 커밋(<code>seq</code>가 작은 것)을 골라 출력 순서를 항상 같게 해요.</li>
+        <li>그래서 LOG에서 부모가 항상 자식보다 먼저 나와요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li>최신순 정렬과 위상 정렬은 무엇이 다를까? 시간 기준 정렬이 부모-자식 순서를 항상 보장할까? (힌트: 컴퓨터 시계가 틀린 경우)</li>
+        <li>후보 고르는 기준을 <code>seq</code> 대신 hash로 바꿔도 올바른 위상 정렬일까?</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>DFS 기반 위상 정렬:</strong> DFS가 끝나는 순서를 뒤집어도 위상 정렬이 돼요.</li>
+        <li><strong>힙으로 후보 고르기:</strong> 지금은 O(V²)이고, 힙을 쓰면 O((V+E) log V)예요. 코드의 <code>ponytail:</code> 주석 부분이에요.</li>
+        <li><strong>실제 Git:</strong> <code>git log --topo-order</code>, <code>--graph</code>가 이 원리예요. 큰 저장소는 <code>commit-graph</code> 파일의 세대 번호로 속도를 높여요.</li>
+      </ul>
+      <p class="practice">백준 연습: 2252 줄 세우기 → 1766 문제집 → 1005 ACM Craft</p>
+    </section>
+
+    <!-- 6 -->
+    <section class="step" id="s6">
+      <div class="step-head"><span class="step-no">STEP 6</span><h2>정렬 알고리즘</h2><span class="goal">과제 목표 4번 · LOG --sort-by · benchmark</span></div>
+      <h3><span class="tag">개념</span>정렬 용어</h3>
+      <div class="tbl"><table>
+        <tr><th>용어</th><th>뜻</th></tr>
+        <tr><td>비교 정렬</td><td>두 값을 비교하면서 정렬하는 방식</td></tr>
+        <tr><td>안정 정렬</td><td>값이 같은 원소들의 원래 순서가 유지됨</td></tr>
+        <tr><td>제자리 정렬</td><td>추가 메모리를 거의 안 쓰고 원래 배열 안에서 정렬</td></tr>
+        <tr><td>분할 정복</td><td>큰 문제를 작게 나눠 풀고 합치는 전략</td></tr>
+        <tr><td>재귀</td><td>함수가 더 작은 입력으로 자기 자신을 다시 호출</td></tr>
+        <tr><td>피벗</td><td>퀵 정렬에서 기준으로 삼는 값</td></tr>
+        <tr><td>key 함수</td><td>무엇을 기준으로 비교할지 정하는 함수</td></tr>
+      </table></div>
+      <div class="callout"><p><strong>안정 정렬이 중요한 이유:</strong> [Bob 1번, Alice 2번, Bob 3번]을 작성자순으로 정렬하면 안정 정렬은 항상 Alice 2번, Bob 1번, Bob 3번이에요. 불안정 정렬은 Bob 3번이 먼저 나올 수도 있어요. 다중 기준 정렬에 꼭 필요해요.</p></div>
+      <div class="tbl"><table>
+        <tr><th></th><th>삽입 정렬</th><th>병합 정렬</th><th>퀵 정렬</th></tr>
+        <tr><td>아이디어</td><td>카드를 한 장씩 알맞은 자리에 끼움</td><td>반씩 쪼갠 뒤 정렬된 두 더미를 합침</td><td>피벗보다 작은 건 왼쪽, 큰 건 오른쪽</td></tr>
+        <tr><td>평균</td><td class="num">O(n²)</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td></tr>
+        <tr><td>최악</td><td class="num">O(n²)</td><td class="num">O(n log n)</td><td class="num">O(n²)</td></tr>
+        <tr><td>최선</td><td class="num">O(n)</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td></tr>
+        <tr><td>안정성</td><td>안정</td><td>안정</td><td>불안정</td></tr>
+        <tr><td>추가 메모리</td><td class="num">O(1)</td><td class="num">O(n)</td><td class="num">O(log n)</td></tr>
+      </table></div>
+      <p><strong>병합 정렬이 O(n log n)인 이유:</strong> 반씩 쪼개면 log n 단계 만에 1개가 되고, 단계마다 합치는 데 n번 일해요. 그래서 n × log n이에요.</p>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>merge_sort</code> → LOG <code>--sort-by</code>에 쓰여요. 오른쪽이 <strong>확실히 작을 때만</strong>(<code>&lt;</code>) 오른쪽을 먼저 넣어서 안정 정렬이 돼요.</li>
+        <li><code>quick_sort</code>, <code>insertion_sort</code>, <code>benchmark</code> → 보너스 성능 비교용이에요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li><code>merge_sort</code>의 <code>&lt;</code>를 <code>&lt;=</code>로 바꾸면 어떤 결과가 바뀔까?</li>
+        <li>이미 정렬된 데이터를 넣으면 삽입 정렬이 왜 빨라질까?</li>
+        <li>퀵 정렬에서 피벗을 항상 맨 끝 값으로 고르면 정렬된 입력에서 무슨 일이 생길까?</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>Timsort:</strong> 파이썬 <code>sorted()</code>의 실제 알고리즘. 병합과 삽입 정렬을 섞은 안정 정렬이에요.</li>
+        <li><strong>힙 정렬:</strong> 최악도 O(n log n), 제자리, 불안정이에요.</li>
+        <li><strong>비교 정렬의 한계:</strong> 비교만으로는 O(n log n)보다 빠를 수 없다는 증명(결정 트리)이 있어요.</li>
+        <li><strong>계수 정렬, 기수 정렬:</strong> 비교하지 않아서 조건이 맞으면 O(n)이에요.</li>
+        <li><strong>퀵 정렬 개선:</strong> 무작위 피벗, 3분할, Introsort(C++ <code>std::sort</code>)</li>
+      </ul>
+      <p class="practice">백준 연습: 2750 수 정렬하기 → 2751 수 정렬하기 2 → 10814 나이순 정렬</p>
+    </section>
+
+    <!-- 7 -->
+    <section class="step" id="s7">
+      <div class="step-head"><span class="step-no">STEP 7</span><h2>역색인</h2><span class="goal">과제 목표 5번 · SEARCH</span></div>
+      <h3><span class="tag">개념</span>정방향 색인과 역색인</h3>
+      <ul>
+        <li><strong>정방향 색인:</strong> 문서 → 단어들. 예: <code>a1b2 → ["add", "login", "feature"]</code></li>
+        <li><strong>역색인:</strong> 단어 → 문서들. 예: <code>"login" → [a1b2, d4e5]</code>. 책 맨 뒤의 "찾아보기"와 같아요.</li>
+      </ul>
+      <div class="tbl"><table>
+        <tr><th>용어</th><th>뜻</th></tr>
+        <tr><td>토큰화</td><td>문장을 단어 단위로 자르기 (과제: 공백 기준 <code>split</code>)</td></tr>
+        <tr><td>정규화</td><td>같은 의미의 다른 표기를 통일 (과제: 소문자 <code>lower</code>)</td></tr>
+        <tr><td>포스팅 리스트</td><td>한 단어에 연결된 문서 목록</td></tr>
+      </table></div>
+      <div class="tbl"><table>
+        <tr><th>방식</th><th>검색 비용</th></tr>
+        <tr><td>순회 검색</td><td>커밋 N개를 전부 확인 → <strong>O(N × 메시지 길이)</strong></td></tr>
+        <tr><td>역색인</td><td>dict 조회 한 번 <strong>O(1)</strong> + 결과 k개 출력 <strong>O(k)</strong></td></tr>
+      </table></div>
+      <div class="callout"><p>대가는 커밋할 때마다 색인을 갱신하는 비용과 추가 메모리예요. 쓸 때 조금 더 일하고 읽을 때 훨씬 빨라지는 거래예요.</p></div>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>InvertedIndex.add</code> → 커밋할 때 <code>by_keyword</code>, <code>by_author</code>를 갱신해요.</li>
+        <li><code>set(...)</code> → 같은 단어가 두 번 나와도 한 번만 등록해요.</li>
+        <li>검색어도 <code>lower()</code>로 바꿔서 <code>LOGIN</code>으로도 찾아져요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li>메시지가 "Fix login."이면 "login"으로 검색될까? 어떻게 고칠 수 있을까?</li>
+        <li>"login"과 "feature"를 모두 포함한 커밋은 어떻게 찾을까? (힌트: 교집합)</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>검색 엔진:</strong> 구글, Elasticsearch, Lucene이 모두 역색인 기반이에요.</li>
+        <li><strong>형태소 분석, 어간 추출:</strong> "running", "runs"를 "run"으로 묶어요. 한국어는 형태소 분석기가 필요해요.</li>
+        <li><strong>불용어:</strong> "the", "a"처럼 너무 흔한 단어를 빼요.</li>
+        <li><strong>TF-IDF, BM25:</strong> 결과가 많을 때 관련도 점수로 순위를 매겨요.</li>
+        <li><strong>포스팅 리스트 교집합:</strong> 정렬된 두 리스트는 투 포인터로 O(a+b)에 교집합을 구해요. 병합 정렬의 합치기와 같은 아이디어예요.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="step" id="s8">
+      <div class="step-head"><span class="step-no">STEP 8</span><h2>동적 계획법과 diff</h2><span class="goal">보너스 · diff</span></div>
+      <h3><span class="tag">개념</span>부분 수열, LCS, DP</h3>
+      <ul>
+        <li><strong>부분 수열:</strong> 순서는 지키되 중간을 건너뛰어도 되는 부분. "ABCDE"에서 "ACE"예요.</li>
+        <li><strong>LCS(최장 공통 부분 수열):</strong> 두 수열에 공통으로 있는 가장 긴 부분 수열이에요. [apple, banana, cherry]와 [apple, cherry, date]의 LCS는 [apple, cherry]이고, banana는 삭제, date는 추가예요.</li>
+        <li><strong>동적 계획법(DP):</strong> 작은 문제의 답을 표에 저장해서 재사용해요. 같은 작은 문제가 여러 번 반복될 때 효과적이에요.</li>
+      </ul>
+<pre><code>a[i] == b[j] 이면  dp[i][j] = dp[i+1][j+1] + 1
+다르면             dp[i][j] = max(dp[i+1][j], dp[i][j+1])</code></pre>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>line_diff</code> → 표를 뒤에서부터 채운 뒤, 앞에서부터 따라가며 공통, 삭제, 추가를 결정해요.</li>
+        <li>시간과 메모리 모두 O(n × m)이에요.</li>
+      </ul>
+      <h3 class="q"><span class="tag">확인 질문</span>스스로 답해 보기</h3>
+      <ul class="qs">
+        <li>각 파일이 1만 줄이면 표의 칸은 몇 개일까? 현실의 diff 도구가 이 방식을 그대로 쓰기 어려운 이유는?</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>Myers diff:</strong> Git의 기본 diff. 편집 그래프 위의 최단 경로 문제로 바꿔서 풀어요. 4단계 BFS와 연결돼요.</li>
+        <li><strong>편집 거리(Levenshtein):</strong> 맞춤법 검사기, DNA 비교에 쓰여요.</li>
+        <li><strong>3-way merge:</strong> 공통 조상(LCA)과 양쪽 변경을 비교해 충돌을 찾아요. DAG 탐색과 diff가 합쳐진 실제 Git merge예요.</li>
+      </ul>
+      <p class="practice">백준 연습: 9251 LCS → 9252 LCS 2 → 15483 최소 편집</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="step" id="s9">
+      <div class="step-head"><span class="step-no">STEP 9</span><h2>CLI와 REPL</h2><span class="goal">프로그램 뼈대</span></div>
+      <h3><span class="tag">개념</span>용어</h3>
+      <div class="tbl"><table>
+        <tr><th>용어</th><th>뜻</th></tr>
+        <tr><td>CLI</td><td>마우스 대신 글자 명령으로 쓰는 프로그램</td></tr>
+        <tr><td>REPL</td><td>Read → Eval → Print → Loop. 파이썬 <code>&gt;&gt;&gt;</code>도 REPL이에요</td></tr>
+        <tr><td>파싱</td><td>입력 문자열을 의미 있는 조각으로 해석하기</td></tr>
+        <tr><td>토큰</td><td>파싱으로 나뉜 조각 하나</td></tr>
+        <tr><td>디스패치</td><td>명령 이름을 보고 담당 함수를 찾아 실행하기</td></tr>
+      </table></div>
+      <h3><span class="tag">과제 코드</span>main.py에서는</h3>
+      <ul>
+        <li><code>shlex.split('commit "Add login"')</code> → <code>['commit', 'Add login']</code>. 따옴표 안 공백을 유지해요.</li>
+        <li><code>self.handlers</code> 딕셔너리 → 긴 <code>if/elif</code> 대신 명령 이름으로 함수를 찾아요.</li>
+        <li><code>execute()</code>는 문자열을 반환만 하고 <code>print</code>는 <code>main()</code>에서만 해요. 계산과 입출력을 분리해서 테스트가 쉬워져요.</li>
+      </ul>
+      <h3 class="deep"><span class="tag">심화</span>더 나아가기</h3>
+      <ul>
+        <li><strong>argparse:</strong> 파이썬 표준 CLI 인자 파서예요.</li>
+        <li><strong>커맨드 패턴:</strong> 명령을 객체로 만드는 설계. 실행 취소(undo)에 유용해요.</li>
+        <li><strong>단위 테스트:</strong> <code>self_check</code>를 <code>pytest</code>로 발전시켜 보세요.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    공부 팁: 그래프 알고리즘은 종이에 동그라미와 화살표를 그리며 따라가세요. 확인 질문의 답은 README.md에 적으면 과제 목표 5가지의 답이 돼요. 다른 프로젝트에서 <code>git log --graph --oneline --all</code>을 실행해 보면 직접 만든 DAG와 같은 구조를 볼 수 있어요.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var KEY = "minigit-roadmap-done";
+  var boxes = document.querySelectorAll("#toc input");
+  var saved = [];
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+  function render() {
+    var done = [];
+    boxes.forEach(function (b) {
+      b.parentNode.classList.toggle("done", b.checked);
+      if (b.checked) done.push(b.dataset.step);
+    });
+    document.getElementById("pct").textContent = done.length + " / 9 단계 완료";
+    document.getElementById("barfill").style.width = (done.length / 9 * 100) + "%";
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+  }
+  boxes.forEach(function (b) {
+    b.checked = saved.indexOf(b.dataset.step) !== -1;
+    b.addEventListener("change", render);
+  });
+  render();
+})();
+</script>
